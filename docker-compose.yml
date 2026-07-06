@@ -1,0 +1,59 @@
+# Local-first services for rag-eval-lab.
+#   qdrant : vector baseline (server profile — RAG_QDRANT_PROFILE=server)
+#   neo4j  : GraphRAG store (Cypher, vector index, APOC + GenAI plugin installed)
+# Everything runs on localhost at $0. No cloud, no secrets baked into the image.
+#
+# Passwords come from a gitignored .env via ${VAR} substitution — NOT an env_file,
+# so we never dump the whole .env into the container.
+#
+#   docker compose up -d --wait
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    container_name: rag-eval-qdrant
+    ports:
+      - "6333:6333"   # REST / gRPC 6334 not exposed; server profile uses REST url
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      # Qdrant has no curl in the image; use its own TCP liveness via the bundled shell.
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  neo4j:
+    image: neo4j:5.26.27-community   # pinned (NOT :5-community rolling) for reproducible proof
+    container_name: rag-eval-neo4j
+    ports:
+      - "7474:7474"   # HTTP browser
+      - "7687:7687"   # Bolt
+    environment:
+      NEO4J_AUTH: "${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:?set NEO4J_PASSWORD in .env}"
+      # HC_* (NOT NEO4J_*) so the neo4j entrypoint does NOT treat them as config
+      # settings; used only by the in-container healthcheck to auth.
+      HC_USER: "${NEO4J_USER:-neo4j}"
+      HC_PASS: "${NEO4J_PASSWORD}"
+      NEO4J_PLUGINS: '["apoc","genai"]'
+      # GenAI plugin is INSTALLED so functions are visible; the $0 run generates
+      # embeddings locally (BGE-M3) and never calls an external GenAI provider.
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*,genai.*,db.index.vector.*"
+      NEO4J_server_memory_heap_max__size: "1G"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_plugins:/plugins
+    healthcheck:
+      # Authenticated cypher-shell round-trip — proves auth + query path are live.
+      test: ["CMD-SHELL", "cypher-shell -u $${HC_USER:-neo4j} -p $${HC_PASS} 'RETURN 1' || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  qdrant_data:
+  neo4j_data:
+  neo4j_logs:
+  neo4j_plugins:

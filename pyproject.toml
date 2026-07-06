@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-eval-lab"
+version = "0.1.0"
+description = "Runnable, measured RAG + evaluation + observability proof over the agent workspace corpus"
+requires-python = ">=3.11,<3.13"
+readme = "README.md"
+
+# Pinned so the same commit reproduces the same environment.
+dependencies = [
+    "qdrant-client==1.12.1",
+    "sentence-transformers==3.3.1",
+    "FlagEmbedding==1.3.3",
+    "fastapi==0.115.6",
+    "uvicorn==0.34.0",
+    "pydantic==2.10.4",
+    "pydantic-settings==2.7.1",
+    "python-dotenv==1.0.1",
+    "numpy==1.26.4",
+    "orjson>=3.10",
+    "neo4j==5.28.1",
+]
+
+[project.optional-dependencies]
+# Installed only when a live LLM generation/evaluator/tracing is configured.
+generation = [
+    "openai>=1.40,<2",   # also drives DeepSeek via base_url
+]
+observability = [
+    "langfuse==2.57.1",
+]
+evaluator = [
+    # ragas 0.2.9 requires the langchain 0.3.x line (langchain 1.x breaks it).
+    "ragas==0.2.9",
+    "langchain>=0.3,<0.4",
+    "langchain-community>=0.3,<0.4",
+    "langchain-openai>=0.2,<0.3",
+    "langchain-huggingface>=0.1,<0.2",
+]
+dev = [
+    "pytest==8.3.4",
+    "httpx==0.28.1",
+    "ruff==0.9.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "integration: needs a running Neo4j (docker compose up -d --wait neo4j); skipped in the unit CI job",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"]
