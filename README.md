@@ -45,7 +45,7 @@ Generation + evaluator LLMs are provider-configurable (`none` / `anthropic` /
 ## Setup
 
 ```powershell
-cd "C:\Users\RYZEN\Desktop\Veri Analizi\rag-eval-lab"
+cd ai-rag-eval-lab
 .\scripts\setup.ps1        # venv + pip install -e .[dev] + .env from example
 ```
 
