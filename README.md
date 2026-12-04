@@ -1,5 +1,7 @@
 # rag-eval-lab
 
+> 🇹🇷 **Türkçe sürüm:** Bu projenin Türkçe belgeli hâli [Releases → Türkçe sürüm](https://github.com/VMG-Emjan/ai-rag-eval-lab/releases/tag/turkce) altında. *(A Turkish-language edition is available under Releases.)*
+
 Runnable, **measured** RAG + evaluation + observability proof over the agent
 workspace corpus. This exists to close the "RAG + eval + observability" skill
 gap recorded in `is-bulma-agent/MEMORY.md` with an A-grade portfolio artifact —
