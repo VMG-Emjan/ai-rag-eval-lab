@@ -26,6 +26,10 @@ Every run writes its metrics to disk, failing gates included, and missing parts 
 
 <sub>One question in, a cited answer or an honest abstain out, and a measurement for every step.</sub>
 
+<img src="docs/assets/readme/screen-api-docs.jpg" alt="The FastAPI Swagger page of rag-eval-lab 0.1.0 with the endpoints GET /health, POST /ingest and POST /query." width="1000" />
+
+<sub>Real screen: the API's own <code>/docs</code> page from <code>uvicorn rag_eval.api:app</code> running locally (no Qdrant, no LLM; nothing was called).</sub>
+
 </div>
 
 ## What rag-eval-lab does
@@ -86,6 +90,10 @@ All commands and settings: [setup and commands](docs/setup.md).
 
 <img src="docs/assets/readme/graph-rag.svg" alt="Three retrieval modes on the 8-question multi-hop golden set: pure-vector recall@5 0.938, graph 0.875 at 418 ms p95, hybrid 1.000. Hybrid recovers a second relevant document on gh-04; the strict holdout win gate is not met." width="800" />
 
+<img src="docs/assets/readme/screen-ci-run.jpg" alt="GitHub Actions run #6 of ci.yml on master: status Success, total 2m 14s, jobs unit and neo4j-integration both green." width="800" />
+
+<sub>Real screen: the repository's GitHub Actions run #6, where the <code>neo4j-integration</code> job runs the graph tests against a real Neo4j container. The benchmark numbers above come from the dated artifacts, not from CI.</sub>
+
 > *"Compare pure-vector, graph and hybrid retrieval on the multi-hop questions."*
 
 Same embedder, reranker, top-k, seed and corpus in all three modes. Hybrid lifts recall@5 from 0.938 to
@@ -97,6 +105,10 @@ corpus, and that is reported as is. Data: `artifacts/graphrag_2026-07-06_184735/
 ### Finding the real reason quality gates failed
 
 <img src="docs/assets/readme/fixes.svg" alt="Before and after the root-cause fixes on 28 questions: context recall 0.444 to 0.970, multi-doc context recall 0.167 to 0.867, citation precision 0.717 (fake) to 0.850, abstention 0.893 to 1.000; citation, Langfuse ingestion and faithfulness still fail." width="800" />
+
+<img src="docs/assets/readme/screen-pytest.jpg" alt="Terminal output of pytest -m not integration: 58 collected, 5 deselected, 53 passed, including 10 tests in tests/test_fixes.py." width="800" />
+
+<sub>Real output of <code>pytest -m "not integration" -v</code> on this machine: 53 passed (the 10 in <code>tests/test_fixes.py</code> pin the root-cause fixes); the 5 integration tests need Neo4j and run in CI.</sub>
 
 The first diagnosis blamed the generation model. A code and artifact review found other causes: eval
 measured a different list than the generator saw, the reranker pushed multi-doc sources out of context, a
